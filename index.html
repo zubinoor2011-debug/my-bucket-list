@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>My Little Bucket List🌷</title>
+        <style>
+            * {
+                box-sizing:border-box;
+            }
+
+        body {
+            margin: 0;
+            font-family: 'Trebuchet MS',sans-serif;
+            background:linear-gradient(135deg, #fff0f5, #f0eaff); 
+            color:#654b68;
+            min-height: 100vh;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: #ffffffd9;
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 8px 30px #c9afd455;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            color:#c47ca9;
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        header p{
+            color: #9b7a9d;
+        }
+        input, select {
+            padding: 13px;
+            border: 2px solid #f0d6e8;
+            border-radius: 12px;
+            outline: none;
+            font-size: 14px;
+            background: #fffafd;
+            color: #654b68;
+        }
+
+        #goalInput {
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .controls select {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        button {
+            border: none;
+            padding: 13px 18px;
+            border-radius: 12px;
+            background: #e8b7d4;
+            color: white;
+            cursor:pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background : #cf91b8;
+        }
+
+        .add-btn{ 
+            background: #c68eb6;
+        }
+
+        .progress-box {
+            background: #fff0f7;
+            padding: 18px;
+            border-radius: 15px;
+            margin: 25px 0;
+        }
+        
+        .progress-bar{
+            background: #ead7e8;
+            height: 12px;
+            border-radius: 20px;
+           overflow: hidden;
+            margin-top:10px;
+        }
+    
+        #progress {
+            width: 0%;
+            height: 100%;
+            background: #d58eb8;
+            transition: width 0.3s;
+        }
+        #goallist {
+            list-style: none;
+            padding: 0;
+        }
+        .goal{
+            background : #fff8fc;
+            border: 1px solid #f2ddec;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .goal-info {
+            flex: 1;
+            overflow-wrap:anywhere;
+        }
+        .goal-info small {
+            display:block;
+            color: #b18eae;
+            margin-top: 5px;
+        }
+        .completed .goal-info {
+            text-decoration: line-through;
+            opacity: 0.5;
+        }
+        .completed .goal-info strong {
+            text-decoration: line-through;
+        }
+
+        .delete-btn {
+            background: #e9a8b9;
+            padding: 9px 12px;
+        }
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            color:#bd91b2;
+            font-size: 13px;
+        }
+        @media(max-width: 450px) {
+            .container {
+                padding: 20px;
+            }
+            header h1 {
+                font-size: 26px;
+            }
+        }
+        </style>
+    </head>
+        <body>
+
+            <div class="container">
+                <header>
+                    <h1>My little Bucket list🌷</h1>
+                    <p>Little dreams,big adventures✨</p>
+                </header>
+                <h3>What's your next dream?💗</h3>
+                <input
+                type="text"
+                id="goalInput"
+                placeholder="Write a dream you want to achieve..." 
+                >
+                <div class="controls">
+                    <select id="category">
+                        <option>Travel</option>
+                        <option>Education</option>
+                        <option>Personal Goals</option>
+                        <option>Adventures</option>
+                        <option>Other</option>
+                    </select>
+                    <button class="add-btn" onclick="addGoal()">
+                        +Add Dream
+                    </button>
+                </div>
+                <div class="progress-box">
+                    <strong>My Dream Progress 🦢</strong>
+                    <p id="progressText">0 of 0 dreams completed</p>
+                    <div class="progress-bar">
+                        <div id="progress"></div>
+                </div>
+            </div>
+            <h3> My Dreams🦋</h3>
+            <ul id="goalList"></ul>
+            <footer>
+                Made with love and a little bit of magic&#9825 </footer>
+                </div>
+            <script>
+                let goals=JSON.parse(
+                    localStorage.getItem("myDreams")
+                ) ||[];
+                function saveGoals() {
+                    localStorage.setItem(
+                        "myDreams",
+                        JSON.stringify(goals)
+                                );
+
+                }
+                function addGoal(){
+                    const input=
+                    document.getElementById(
+                        "goalInput" );
+                        const category=
+                        document.getElementById("category");
+                        const text= input.value.trim();
+                        if(text===""){
+                            alert("Please write a dream first!🌼");
+                            return;
+                        }          
+                    goals.push({
+                        id: Date.now(),
+                        text: text,
+                        category: category.value,
+                        completed: false
+                    });
+                input.value="";
+            saveGoals();
+            displayGoals(); 
+          }
+          function toggleGoal(id) {
+            goals = goals.map(goal=>
+              goal.id === id 
+              ?{...goal,completed: !goal.completed}
+              :goal  
+            );
+            saveGoals();
+            displayGoals();
+          }
+          function deleteGoal(id) {
+            goals= goals.filter(goal => goal.id !== id);
+            saveGoals();
+            displayGoals();
+          }
+          function displayGoals() {
+            const list=
+            document.getElementById("goalList")
+            list.innerHTML ="";
+            goals.forEach(goal => {
+                const li = document.createElement("li");
+                li.className="goal";
+                if(goal.completed) {
+                    li.classList.add("completed");
+                }
+                const checkbox=
+                document.createElement("input");
+                checkbox.type ="checkbox";
+                checkbox.checked= goal.completed;
+                checkbox.addEventListener("change", () => {
+                    toggleGoal(goal.id);
+                });
+                const info = document.createElement("div");
+                info.className ="goal-info";
+
+                const title=
+                document.createElement("strong");
+                title.textContent = goal.text;
+
+                const category = 
+                document.createElement("small");
+                category.textContent ="&#9825" +goal.category;
+                info.appendChild(title);
+                info.appendChild(category);
+                const del=
+                document.createElement("button")
+                del.className="delete-btn";
+                del.textContent="Delete";
+                del.addEventListener("click",() => {
+                    deleteGoal(goal.id);
+                });
+                li.appendChild(checkbox);
+                li.appendChild(info);
+                li.appendChild(del);
+                list.appendChild(li);
+            });
+            updateProgress();
+          }
+
+          function updateProgress(){
+            const total= goals.length;
+            const completed= goals.filter(
+                goal => goal.completed 
+            ).length;
+
+            const percentage= total=== 0
+            ? 0 
+        :(completed / total) * 100;
+    document.getElementById("progress").style.width=
+    percentage + "%";
+    document.getElementById("progressText").textContent=
+    `${completed} of ${total} dreams completed🌷`;
+    }
+    document.getElementById("goalInput").addEventListener(
+        "keydown",
+        function(event) {
+            if (event.key === "Enter") {
+                addGoal();
+            }
+        }
+    );
+
+    displayGoals();
+            </script>
+                       
+        </body>
+        </html>
